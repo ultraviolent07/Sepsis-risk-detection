@@ -1,0 +1,13 @@
+{
+  "patient_id": "P001",
+  "age": 45,
+  "gender": "Male",
+  "heart_rate": 85,
+  "respiratory_rate": 16,
+  "temperature": 37.0,
+  "systolic_bp": 120,
+  "diastolic_bp": 80,
+  "wbc": 7.5,
+  "lactate": 1.5,
+  "creatinine": 0.8
+}

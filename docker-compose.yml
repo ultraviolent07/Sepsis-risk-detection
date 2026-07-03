@@ -1,0 +1,59 @@
+version: '3.8'
+
+services:
+  # Your existing sepsis detection API
+  api:
+    build:
+      context: ./api  # Path to your API directory
+      dockerfile: Dockerfile
+    container_name: sepsis-api
+    ports:
+      - "8000:8000"
+    environment:
+      - MODEL_PATH=/app/models
+    volumes:
+      - ./api/models:/app/models:ro  # Read-only models volume
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Streamlit Frontend
+  streamlit:
+    build:
+      context: ./streamlit
+      dockerfile: Dockerfile
+    container_name: sepsis-streamlit
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      - API_URL=http://api:8000
+    volumes:
+      - ./streamlit/app.py:/app/app.py
+      - ./streamlit/.streamlit:/root/.streamlit
+    restart: unless-stopped
+
+  # Optional: Nginx reverse proxy
+  nginx:
+    image: nginx:alpine
+    container_name: sepsis-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - streamlit
+      - api
+    restart: unless-stopped
+
+volumes:
+  models:
+    driver: local
